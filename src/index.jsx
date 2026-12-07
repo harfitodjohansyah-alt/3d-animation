@@ -1,8 +1,7 @@
 
 import React from "react";
-import {registerRoot} from "remotion";
-import {Composition} from "remotion";
-import {ThreeScene} from "./Scene";
+import { registerRoot, Composition } from "remotion";
+import { ThreeScene } from "./Scene";
 
 const RemotionRoot = () => (
   <>
@@ -11,8 +10,8 @@ const RemotionRoot = () => (
       component={ThreeScene}
       durationInFrames={300}
       fps={30}
-      width={1920}
-      height={1080}
+      width={1080}
+      height={1920}
     />
   </>
 );
