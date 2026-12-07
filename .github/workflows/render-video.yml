@@ -1,0 +1,21 @@
+
+name: Render 3D Video
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil kode proyek
+        uses: actions/checkout@v4
+
+      - name: Siapkan Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Selesai
+        run: echo "GitHub Actions siap untuk konfigurasi Remotion dan Three.js"
