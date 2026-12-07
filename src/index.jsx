@@ -1,10 +1,11 @@
 
 import React from "react";
+import {registerRoot} from "remotion";
 import {Composition} from "remotion";
 import {ThreeScene} from "./Scene";
 
-export const RemotionRoot = () => {
-  return (
+const RemotionRoot = () => (
+  <>
     <Composition
       id="MainComposition"
       component={ThreeScene}
@@ -13,5 +14,7 @@ export const RemotionRoot = () => {
       width={1920}
       height={1080}
     />
-  );
-};
+  </>
+);
+
+registerRoot(RemotionRoot);
