@@ -1,26 +1,65 @@
 
 {
-  "project_name": "3D Animation Generator",
+  "project": {
+    "name": "AI Video Production",
+    "version": "1.0",
+    "production_mode": "all"
+  },
   "video": {
     "width": 1080,
     "height": 1920,
+    "aspect_ratio": "9:16",
     "fps": 30,
     "format": "mp4",
-    "codec": "h264"
-  },
-  "visual_style": {
-    "type": "stylized_3d",
-    "camera": "cinematic",
-    "lighting": "dramatic",
-    "animation": "smooth"
+    "codec": "libx264",
+    "pixel_format": "yuv420p",
+    "preset": "medium",
+    "crf": 20
   },
   "audio": {
-    "input_format": "mp3",
-    "sync_with_voiceover": true
+    "input": "assets/audio.mp3",
+    "codec": "aac",
+    "bitrate": "192k",
+    "sample_rate": 48000,
+    "volume": 1.0
   },
-  "rendering": {
-    "engine": "remotion",
-    "3d_engine": "three.js",
-    "platform": "github_actions"
+  "visuals": {
+    "image_directory": "assets/images",
+    "footage_directory": "assets/footage",
+    "fit_mode": "cover",
+    "transition": "smooth",
+    "transition_duration": 0.8,
+    "randomize_visuals": false
+  },
+  "cinematic": {
+    "enabled": true,
+    "camera_movement": true,
+    "zoom_effect": true,
+    "pan_effect": true,
+    "motion_intensity": 0.15,
+    "color_grading": true,
+    "vignette": false
+  },
+  "documentary": {
+    "enabled": true,
+    "subtitles": true,
+    "subtitle_language": "id",
+    "subtitle_position": "bottom",
+    "subtitle_font_size": 48,
+    "highlight_keywords": true,
+    "information_text": true
+  },
+  "narration": {
+    "enabled": true,
+    "sync_with_audio": true,
+    "visual_matching": true,
+    "scene_based_editing": true
+  },
+  "render": {
+    "output_directory": "output",
+    "output_filename": "final-video.mp4",
+    "overwrite": true,
+    "audio_fade_in": 0.5,
+    "audio_fade_out": 1.0
   }
 }
