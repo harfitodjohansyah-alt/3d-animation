@@ -1,0 +1,26 @@
+
+{
+  "project_name": "3D Animation Generator",
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "format": "mp4",
+    "codec": "h264"
+  },
+  "visual_style": {
+    "type": "stylized_3d",
+    "camera": "cinematic",
+    "lighting": "dramatic",
+    "animation": "smooth"
+  },
+  "audio": {
+    "input_format": "mp3",
+    "sync_with_voiceover": true
+  },
+  "rendering": {
+    "engine": "remotion",
+    "3d_engine": "three.js",
+    "platform": "github_actions"
+  }
+}
