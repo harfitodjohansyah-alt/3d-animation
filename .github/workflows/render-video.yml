@@ -3,6 +3,9 @@ name: Render 3D Video
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 jobs:
   render:
@@ -18,14 +21,11 @@ jobs:
           node-version: 20
 
       - name: Instal dependensi
-        run: |
-          npm install
-          npm install remotion @remotion/cli three @remotion/three
-          npm install @remotion/renderer
+        run: npm install
 
       - name: Render video MP4
         run: |
-          npx remotion render src/index.jsx MainComp out/video.mp4
+          npx remotion render src/index.jsx MainComposition out/video.mp4
 
       - name: Simpan hasil MP4
         uses: actions/upload-artifact@v4
