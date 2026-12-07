@@ -1,102 +1,321 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>3D Space Animation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Solar System 3D</title>
 <style>
-* { margin: 0; padding: 0; }
-body {
-  overflow: hidden;
-  background: #02030a;
-  font-family: Arial, sans-serif;
+*{margin:0;padding:0;box-sizing:border-box}
+body{overflow:hidden;background:#02030a;color:white;font-family:Arial,sans-serif}
+canvas{display:block}
+#ui{position:fixed;inset:0;pointer-events:none}
+header{text-align:center;padding:25px 10px}
+h1{font-size:clamp(20px,5vw,34px);letter-spacing:8px;font-weight:300}
+.subtitle{font-size:10px;letter-spacing:4px;color:#8da8d8;margin-top:9px}
+#info{
+position:absolute;left:18px;bottom:95px;
+padding:16px 19px;background:#10182dcc;
+border:1px solid #52658b66;border-radius:12px;
+min-width:150px;backdrop-filter:blur(10px)
 }
-canvas { display: block; }
-#title {
-  position: absolute;
-  top: 35px;
-  width: 100%;
-  text-align: center;
-  color: white;
-  font-size: 22px;
-  letter-spacing: 5px;
-  pointer-events: none;
+#planetName{font-size:19px;letter-spacing:3px}
+#planetDesc{font-size:11px;color:#a9b8d3;margin-top:7px;line-height:1.5}
+#controls{
+position:absolute;bottom:22px;left:50%;
+transform:translateX(-50%);
+display:flex;gap:9px;pointer-events:auto
+}
+button{
+background:#162442;color:white;border:1px solid #52658b;
+border-radius:9px;padding:12px 16px;font-size:12px
+}
+button:active{background:#315b9c}
+#hint{
+position:absolute;right:15px;bottom:100px;
+font-size:10px;color:#8b9ab8;text-align:right;line-height:1.8
 }
 </style>
 </head>
 <body>
-<div id="title">COSMIC WORLD</div>
+<div id="ui">
+<header>
+<h1>SOLAR SYSTEM</h1>
+<div class="subtitle">AN INTERACTIVE 3D UNIVERSE</div>
+</header>
+<div id="info">
+<div id="planetName">SOLAR SYSTEM</div>
+<div id="planetDesc">Pilih planet untuk melihat informasi.</div>
+</div>
+<div id="hint">GESER : PUTAR KAMERA<br>SCROLL / PINCH : ZOOM<br>KETUK PLANET : PILIH</div>
+<div id="controls">
+<button id="pause">⏸ PAUSE</button>
+<button id="reset">↺ RESET VIEW</button>
+</div>
+</div>
+
 <script type="module">
 import * as THREE from
 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x02030a);
+
 const camera = new THREE.PerspectiveCamera(
-  60, window.innerWidth/window.innerHeight, 0.1, 1000
+55, innerWidth/innerHeight, 0.1, 2000
 );
-camera.position.set(0, 2, 9);
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+camera.position.set(0,35,95);
+
+const renderer = new THREE.WebGLRenderer({
+antialias:true, powerPreference:'high-performance'
+});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
-scene.add(new THREE.AmbientLight(0xffffff,0.7));
-const light = new THREE.PointLight(0xffffff,35);
-light.position.set(5,5,5);
-scene.add(light);
-// Planet
-const planet = new THREE.Mesh(
-  new THREE.SphereGeometry(2,64,64),
-  new THREE.MeshStandardMaterial({
-    color:0x2563eb,
-    roughness:0.65,
-    metalness:0.2
-  })
+
+// LIGHTING
+scene.add(new THREE.AmbientLight(0xffffff,0.55));
+
+const sunLight=new THREE.PointLight(0xffffff,180,500,1.4);
+scene.add(sunLight);
+
+// SUN
+const sun=new THREE.Mesh(
+new THREE.SphereGeometry(4.5,48,48),
+new THREE.MeshBasicMaterial({color:0xffb52e})
 );
-scene.add(planet);
-// Planet ring
-const ring = new THREE.Mesh(
-  new THREE.RingGeometry(2.6,3.6,128),
-  new THREE.MeshStandardMaterial({
-    color:0xb69cff,
-    side:THREE.DoubleSide,
-    transparent:true,
-    opacity:0.8
-  })
+scene.add(sun);
+
+// SUN GLOW
+const glowCanvas=document.createElement('canvas');
+glowCanvas.width=glowCanvas.height=128;
+const ctx=glowCanvas.getContext('2d');
+const gradient=ctx.createRadialGradient(64,64,5,64,64,64);
+gradient.addColorStop(0,'rgba(255,220,100,0.9)');
+gradient.addColorStop(0.25,'rgba(255,130,20,0.25)');
+gradient.addColorStop(1,'rgba(255,100,0,0)');
+ctx.fillStyle=gradient;
+ctx.fillRect(0,0,128,128);
+const glow=new THREE.Sprite(new THREE.SpriteMaterial({
+map:new THREE.CanvasTexture(glowCanvas),
+transparent:true,blending:THREE.AdditiveBlending,
+depthWrite:false
+}));
+glow.scale.set(20,20,1);
+scene.add(glow);
+
+// STARS
+const starGeometry=new THREE.BufferGeometry();
+const starPositions=[];
+for(let i=0;i<4500;i++){
+starPositions.push(
+( Math.random()-.5)*900,
+( Math.random()-.5)*700,
+( Math.random()-.5)*900
 );
-ring.rotation.x = Math.PI/2.5;
-scene.add(ring);
-// Stars
-const positions = [];
-for(let i=0;i<1500;i++){
-  positions.push(
-    (Math.random()-0.5)*100,
-    (Math.random()-0.5)*100,
-    (Math.random()-0.5)*100
-  );
 }
-const starGeometry = new THREE.BufferGeometry();
-starGeometry.setAttribute(
-  'position',
-  new THREE.Float32BufferAttribute(positions,3)
-);
-const stars = new THREE.Points(
-  starGeometry,
-  new THREE.PointsMaterial({color:0xffffff,size:0.08})
-);
+starGeometry.setAttribute('position',
+new THREE.Float32BufferAttribute(starPositions,3));
+const stars=new THREE.Points(starGeometry,
+new THREE.PointsMaterial({
+color:0xffffff,size:0.65,transparent:true,
+opacity:0.85,sizeAttenuation:true
+}));
 scene.add(stars);
-// Animation
+
+// PLANETS
+const planets=[
+{name:'MERCURY',size:.55,distance:7,color:0x99918a,speed:1.6,desc:'Planet terkecil dan terdekat dari Matahari.'},
+{name:'VENUS',size:.9,distance:11,color:0xe5b66d,speed:1.2,desc:'Planet dengan atmosfer sangat tebal.'},
+{name:'EARTH',size:1,distance:16,color:0x287be0,speed:1,desc:'Rumah kita, planet biru yang memiliki kehidupan.'},
+{name:'MARS',size:.75,distance:21,color:0xd65a37,speed:.8,desc:'Planet merah dengan permukaan berbatu.'},
+{name:'JUPITER',size:2.8,distance:30,color:0xc99c75,speed:.42,desc:'Planet terbesar di tata surya.'},
+{name:'SATURN',size:2.3,distance:41,color:0xd9c18d,speed:.3,desc:'Planet gas raksasa dengan cincin yang indah.'},
+{name:'URANUS',size:1.6,distance:52,color:0x76d8df,speed:.22,desc:'Raksasa es dengan sumbu rotasi yang unik.'},
+{name:'NEPTUNE',size:1.55,distance:63,color:0x3157db,speed:.17,desc:'Planet terjauh dari Matahari.'}
+];
+
+const planetObjects=[];
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+
+planets.forEach((data,index)=>{
+// ORBIT PATH
+const orbit=new THREE.Mesh(
+new THREE.RingGeometry(data.distance-.025,data.distance+.025,160),
+new THREE.MeshBasicMaterial({
+color:0x52617f,side:THREE.DoubleSide,
+transparent:true,opacity:.38
+})
+);
+orbit.rotation.x=-Math.PI/2;
+scene.add(orbit);
+
+// PLANET
+const material=new THREE.MeshStandardMaterial({
+color:data.color,roughness:.85,
+metalness:.05
+});
+const mesh=new THREE.Mesh(
+new THREE.SphereGeometry(data.size,32,32),material
+);
+scene.add(mesh);
+mesh.userData.planet=data;
+
+// SATURN RINGS
+if(index===5){
+const ring=new THREE.Mesh(
+new THREE.RingGeometry(2.9,4.6,80),
+new THREE.MeshStandardMaterial({
+color:0xd5bd91,side:THREE.DoubleSide,
+transparent:true,opacity:.8
+})
+);
+ring.rotation.x=-Math.PI/2.4;
+mesh.add(ring);
+}
+
+// EARTH MOON
+if(index===2){
+const moon=new THREE.Mesh(
+new THREE.SphereGeometry(.27,20,20),
+new THREE.MeshStandardMaterial({color:0xbfc6d2})
+);
+moon.position.set(1.8,.3,0);
+mesh.add(moon);
+}
+
+planetObjects.push({
+mesh,data,angle:Math.random()*Math.PI*2
+});
+});
+
+// CAMERA CONTROLS
+let dragging=false;
+let previousX=0,previousY=0;
+let rotationY=0,rotationX=.35;
+let distance=95;
+let paused=false;
+
+function updateCamera(){
+rotationX=Math.max(-1.1,Math.min(1.1,rotationX));
+camera.position.set(
+distance*Math.sin(rotationY)*Math.cos(rotationX),
+distance*Math.sin(rotationX),
+distance*Math.cos(rotationY)*Math.cos(rotationX)
+);
+camera.lookAt(0,0,0);
+}
+updateCamera();
+
+renderer.domElement.addEventListener('pointerdown',e=>{
+dragging=true;
+previousX=e.clientX;
+previousY=e.clientY;
+renderer.domElement.setPointerCapture(e.pointerId);
+});
+
+renderer.domElement.addEventListener('pointermove',e=>{
+if(!dragging)return;
+const dx=e.clientX-previousX;
+const dy=e.clientY-previousY;
+rotationY-=dx*.006;
+rotationX+=dy*.006;
+previousX=e.clientX;
+previousY=e.clientY;
+updateCamera();
+});
+
+renderer.domElement.addEventListener('pointerup',e=>{
+dragging=false;
+});
+
+renderer.domElement.addEventListener('wheel',e=>{
+distance=Math.max(15,Math.min(160,distance+e.deltaY*.08));
+updateCamera();
+},{passive:true});
+
+// TOUCH PINCH ZOOM
+let lastPinch=0;
+renderer.domElement.addEventListener('touchmove',e=>{
+if(e.touches.length===2){
+const dx=e.touches[0].clientX-e.touches[1].clientX;
+const dy=e.touches[0].clientY-e.touches[1].clientY;
+const pinch=Math.hypot(dx,dy);
+if(lastPinch){
+distance=Math.max(15,Math.min(160,
+distance-(pinch-lastPinch)*.12));
+updateCamera();
+}
+lastPinch=pinch;
+}
+},{passive:true});
+
+renderer.domElement.addEventListener('touchend',()=>{
+lastPinch=0;
+});
+
+// SELECT PLANET
+renderer.domElement.addEventListener('click',e=>{
+pointer.x=(e.clientX/innerWidth)*2-1;
+pointer.y=-(e.clientY/innerHeight)*2+1;
+raycaster.setFromCamera(pointer,camera);
+const hits=raycaster.intersectObjects(
+planetObjects.map(p=>p.mesh)
+);
+if(hits.length){
+const data=hits[0].object.userData.planet;
+document.getElementById('planetName').textContent=data.name;
+document.getElementById('planetDesc').textContent=data.desc;
+}
+});
+
+// BUTTONS
+document.getElementById('pause').onclick=()=>{
+paused=!paused;
+document.getElementById('pause').textContent=
+paused?'▶ PLAY':'⏸ PAUSE';
+};
+
+document.getElementById('reset').onclick=()=>{
+rotationY=0;
+rotationX=.35;
+distance=95;
+updateCamera();
+};
+
+// ANIMATION LOOP
+const clock=new THREE.Clock();
+
 function animate(){
-  requestAnimationFrame(animate);
-  planet.rotation.y += 0.003;
-  ring.rotation.z += 0.001;
-  stars.rotation.y += 0.0002;
-  renderer.render(scene,camera);
+requestAnimationFrame(animate);
+const delta=Math.min(clock.getDelta(),.05);
+
+if(!paused){
+planetObjects.forEach(p=>{
+p.angle+=delta*p.data.speed*.18;
+const d=p.data.distance;
+p.mesh.position.set(
+Math.cos(p.angle)*d,
+0,
+Math.sin(p.angle)*d
+);
+p.mesh.rotation.y+=delta*.5;
+});
+sun.rotation.y+=delta*.08;
+stars.rotation.y+=delta*.002;
+}
+
+renderer.render(scene,camera);
 }
 animate();
+
+// RESPONSIVE
 window.addEventListener('resize',()=>{
-  camera.aspect=window.innerWidth/window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth,window.innerHeight);
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
 });
 </script>
 </body>
