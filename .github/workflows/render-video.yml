@@ -17,5 +17,18 @@ jobs:
         with:
           node-version: 20
 
-      - name: Selesai
-        run: echo "GitHub Actions siap untuk konfigurasi Remotion dan Three.js"
+      - name: Instal dependensi
+        run: |
+          npm install
+          npm install remotion @remotion/cli three @remotion/three
+          npm install @remotion/renderer
+
+      - name: Render video MP4
+        run: |
+          npx remotion render src/index.jsx MainComp out/video.mp4
+
+      - name: Simpan hasil MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-mp4
+          path: out/video.mp4
